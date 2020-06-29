@@ -180,7 +180,7 @@ ReceiptOuterClass.Receipt ruleReceipt = client.invokeBVMContract(BVMAddr.RULE_MA
 
 ```java
 ArgOuterClass.Arg[] adultArgs = Types.toArgArray(
-    Types.string(contractAddr), //验证规则的合约地址
+    Types.string(contractAddress), //验证规则的合约地址
     Types.i32(1), //审核通过
     Types.string("")); //描述信息
 ReceiptOuterClass.Receipt adultReceipt = client.invokeBVMContract(BVMAddr.RULE_MANAGER_CONTRACT_ADDR, "Audit", adultArgs);
@@ -462,4 +462,3 @@ Broker.Response getNetworkMeta();
 ```java
 Broker.Response getAccountBalance(String address);
 ```
-
