@@ -109,7 +109,8 @@ ArgOuterClass.Arg[] args = Types.toArgArray(
     Types.string("税务链"), //name
     Types.string("趣链税务链"), //desc
     Types.string("1.8")); //version
-ReceiptOuterClass.Receipt receipt = client.invokeBVMContract(BVMAddr.INTER_CHAIN_CONTRACT_ADDR, "Register", args);
+    Types.string("")); //public key
+ReceiptOuterClass.Receipt receipt = client.invokeBVMContract(BVMAddr.APPCHAIN_MANAGER_CONTRACT_ADDR, "Register", args);
 ```
 
 获取到成功的交易回执后，解析交易回执内容。
@@ -125,7 +126,8 @@ ReceiptOuterClass.Receipt receipt = client.invokeBVMContract(BVMAddr.INTER_CHAIN
     "status": 0,
     "chain_type": "hyperchain",
     "desc": "趣链税务链",
-    "version": "1.8"
+    "version": "1.8",
+    "public_key": ""
 }
 ```
 
