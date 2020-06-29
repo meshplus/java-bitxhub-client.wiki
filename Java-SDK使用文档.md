@@ -131,7 +131,7 @@ ReceiptOuterClass.Receipt receipt = client.invokeBVMContract(BVMAddr.INTER_CHAIN
 
 ### 2.2.2 应用链审核
 
-调用BVM合约的`Aduit`方法，向BitXHub审核应用链。
+调用BVM合约的`Audit`方法，向BitXHub审核应用链。
 
 例如：
 
@@ -140,7 +140,7 @@ ArgOuterClass.Arg[] adultArgs = Types.toArgArray(
     Types.string(appchainID), //应用链ID
     Types.i32(1), //审核通过
     Types.string("")); //描述信息
-ReceiptOuterClass.Receipt adultReceipt = client.invokeBVMContract(BVMAddr.INTER_CHAIN_CONTRACT_ADDR, "Audit", adultArgs);
+ReceiptOuterClass.Receipt adultReceipt = client.invokeBVMContract(BVMAddr.APPCHAIN_MANAGER_CONTRACT_ADDR, "Audit", adultArgs);
 ```
 
 ### 2.2.3 应用链注销
@@ -152,7 +152,7 @@ ReceiptOuterClass.Receipt adultReceipt = client.invokeBVMContract(BVMAddr.INTER_
 ```java
 ArgOuterClass.Arg[] deleteArgs = Types.toArgArray(
     Types.string(appchainID); //应用链ID
-ReceiptOuterClass.Receipt deleteReceipt = client.invokeBVMContract(BVMAddr.INTER_CHAIN_CONTRACT_ADDR, "Audit", deleteArgs);
+ReceiptOuterClass.Receipt deleteReceipt = client.invokeBVMContract(BVMAddr.APPCHAIN_MANAGER_CONTRACT_ADDR, "DeleteAppchain", deleteArgs);
 ```
 
 ## 2.3 验证规则使用示例
@@ -169,18 +169,18 @@ ReceiptOuterClass.Receipt deleteReceipt = client.invokeBVMContract(BVMAddr.INTER
 ArgOuterClass.Arg[] ruleArgs = Types.toArgArray(
     Types.string(appchainID),
     Types.string(contractAddress));
-ReceiptOuterClass.Receipt ruleReceipt = client.invokeBVMContract(BVMAddr.ROLE_CONTRACT_ADDR, "RegisterRule", ruleArgs);
+ReceiptOuterClass.Receipt ruleReceipt = client.invokeBVMContract(BVMAddr.RULE_MANAGER_CONTRACT_ADDR, "RegisterRule", ruleArgs);
 ```
 
 ### 2.3.2 验证规则审核
 
-调用BVM合约的`Aduit`方法，向BitXHub审核验证规则。
+调用BVM合约的`Audit`方法，向BitXHub审核验证规则。
 
 例如：
 
 ```java
 ArgOuterClass.Arg[] adultArgs = Types.toArgArray(
-    Types.string(appchainID), //应用链ID
+    Types.string(contractAddr), //验证规则的合约地址
     Types.i32(1), //审核通过
     Types.string("")); //描述信息
 ReceiptOuterClass.Receipt adultReceipt = client.invokeBVMContract(BVMAddr.RULE_MANAGER_CONTRACT_ADDR, "Audit", adultArgs);
@@ -441,67 +441,7 @@ public void subscribe() throws InterruptedException {
 }
 ```
 
-### 3.5.2 订阅MerkleWrapper
 
-用途：调用该接口向BitXHub发起同步MerkleWrapper的消息。
-
-参数：
-
-- `pid` 应用链ID。
-- `streamObserver` Merkle Wrapper的通道。
-
-```java
-public void syncMerkleWrapper(String pid, StreamObserver<Broker.Response> streamObserver);
-```
-
-用例：
-
-```java
-public void syncMerkleWrapper() throws InterruptedException {
-    CountDownLatch asyncLatch = new CountDownLatch(1);
-    StreamObserver<Broker.Response> observer = new StreamObserver<Broker.Response>() {
-        @Override
-        public void onNext(Broker.Response response) {
-            ByteString data = response.getData();
-            BlockOuterClass.MerkleWrapper merkleWrapper = null;
-            try {
-                merkleWrapper = BlockOuterClass.MerkleWrapper.parseFrom(data);
-            } catch (InvalidProtocolBufferException e) {
-                e.printStackTrace();
-            }
-        }
-
-        @Override
-        public void onError(Throwable throwable) {
-            throwable.printStackTrace();
-            asyncLatch.countDown();
-        }
-
-        @Override
-        public void onCompleted() {
-            asyncLatch.countDown();
-        }
-    };
-
-    client.syncMerkleWrapper("node1", observer);
-    asyncLatch.await();
-}
-```
-
-### 3.5.3 获取MerkleWrapper
-
-用途：获取指定区块高度范围的MerkleWrapper
-
-参数：
-
-- `pid` 应用链ID。
-- `begin` 起始区块高度。
-- `end` 结束区块高度。
-- `streamObserver` Merkle Wrapper的通道。
-
-```java
-void getMerkleWrapper(String pid, Long begin, Long end, StreamObserver<Broker.Response> streamObserver);
-```
 
 ## 3.6 其它接口
 
