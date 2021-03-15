@@ -254,27 +254,25 @@ public void stop() throws InterruptedException
 参数：
 
 - `transaction`交易。
+- `opts`跨链交易nonce。
 
 ```java
-public String sendTransaction(TransactionOuterClass.Transaction transaction);
+public String sendTransaction(TransactionOuterClass.Transaction transaction, TransactOpts opts);
 ```
 
 用例：
 
 ```java
 public void sendTransaction() {
-    TransactionOuterClass.TransactionData txData = TransactionOuterClass.TransactionData.newBuilder()  
-            .setAmount(100000L).build()
     TransactionOuterClass.Transaction unsignedTx = TransactionOuterClass.Transaction.newBuilder()
-            .setFrom(ByteString.copyFrom(config.getEcKey().getAddress()))
-            .setTo(ByteString.copyFrom(config.getEcKey().getAddress()))
-            .setTimestamp(Utils.genTimestamp())
-            .setNonce(Utils.genNonce())         
-            .setData(txData)
-            .build();
+                .setFrom(ByteString.copyFrom(from))
+                .setTo(ByteString.copyFrom(to))
+                .setTimestamp(Utils.genTimestamp())
+                .setPayload(TransactionOuterClass.TransactionData.newBuilder().setAmount(100000L).build().toByteString())
+                .build();
 
     TransactionOuterClass.Transaction signedTx = SignUtils.sign(unsignedTx, config.getEcKey());
-    String txHash = client.sendTransaction(signedTx);
+    String txHash = client.sendTransaction(signedTx, null);
 }
 ```
 
@@ -362,15 +360,15 @@ BlockOuterClass.Block getBlock(String value, Broker.GetBlockRequest.Type type);
 
 ### 3.4.2 批量查询区块
 
-用途：批量查询区块，返回（当前链高度-offset-length）到（当前链高度-offset）的区块信息。
+用途：批量查询区块，返回指定块高度范围（start到end）的区块信息。
 
 参数：
 
-- `offset`区块高度偏移量。
-- `length` 区块高度范围。
+- `start`指定范围的起始区块高度。
+- `end`指定范围的结束区块高度。
 
 ```java
-Broker.GetBlocksResponse getBlocks(Long offset, Long length);
+Broker.GetBlocksResponse getBlocks(Long start, Long end);
 ```
 
 
@@ -421,7 +419,7 @@ public void subscribe() throws InterruptedException {
             BlockOuterClass.Block block = null;
             try {
                 block = BlockOuterClass.Block.parseFrom(data);
-            } catch (InvalidProtocolBufferException e) {】
+            } catch (InvalidProtocolBufferException e) {
                 e.printStackTrace();
             }
         }
